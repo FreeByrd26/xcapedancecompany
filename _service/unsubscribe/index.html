@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unsubscribe · Xcape Dance Academy</title>
+<style>
+  html,body{margin:0;min-height:100%;background:#08080a;color:#e4e4e7;font-family:Helvetica,Arial,sans-serif}
+  main{max-width:440px;margin:0 auto;padding:64px 24px;text-align:center}
+  h1{margin:0 0 12px;font-size:28px;font-weight:900;letter-spacing:1px;color:#f5c842;text-transform:uppercase}
+  p{margin:0 0 20px;color:#a1a1aa;line-height:1.5}
+  input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#111113;color:#fff;font-size:16px;margin:0 0 14px}
+  button{display:inline-block;background:#e8b923;color:#08080a;font-weight:900;text-transform:uppercase;letter-spacing:1px;padding:14px 28px;border:0;border-radius:999px;font-size:15px;cursor:pointer}
+  button[disabled]{opacity:.6;cursor:default}
+  .hp{position:absolute;left:-9999px}
+  .msg{margin-top:18px;color:#f5c842}
+</style>
+</head>
+<body>
+<main>
+  <h1>Unsubscribe</h1>
+  <p id="lead">Stop getting Xcape Dance Academy marketing emails.</p>
+  <form id="f">
+    <input id="email" type="email" required placeholder="you@example.com" autocomplete="email">
+    <input class="hp" id="website_url" tabindex="-1" autocomplete="off">
+    <button id="b" type="submit">Unsubscribe me</button>
+  </form>
+  <p class="msg" id="m" hidden></p>
+</main>
+<script>
+(function () {
+  // Old platform links carry ?p=<base64 JSON with "to" and "subject"> followed by a signature.
+  var campaign = "";
+  try {
+    var p = new URLSearchParams(location.search).get("p") || "";
+    var b64 = p.replace(/-/g, "+").replace(/_/g, "/"); b64 += "===".slice((b64.length + 3) % 4);
+    var raw = atob(b64);
+    var to = /"to":"([^"]+)"/.exec(raw); var subj = /"subject":"([^"]*)"/.exec(raw);
+    if (to) document.getElementById("email").value = to[1];
+    if (subj) campaign = subj[1];
+  } catch (e) {}
+  var f = document.getElementById("f"), m = document.getElementById("m"), b = document.getElementById("b");
+  f.addEventListener("submit", function (ev) {
+    ev.preventDefault(); b.disabled = true;
+    fetch("https://join.xcapedance.com/api/unsubscribe", {
+      method: "POST", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ email: document.getElementById("email").value, campaign: campaign, website_url: document.getElementById("website_url").value })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j.ok) { f.hidden = true; document.getElementById("lead").hidden = true; m.hidden = false; m.textContent = "You're unsubscribed. You won't get Xcape marketing emails anymore."; }
+      else { b.disabled = false; m.hidden = false; m.textContent = "That didn't work. Check the email address, or email info@xcapedance.com."; }
+    }).catch(function () { b.disabled = false; m.hidden = false; m.textContent = "That didn't work. Please email info@xcapedance.com and we'll remove you."; });
+  });
+})();
+</script>
+</body>
+</html>
